@@ -96,6 +96,8 @@ const PROVE = {
     await dopo.getByRole('button', { name: /^Raccogli/ }).tap();
     await quante(dopo, 13);
     await foto(dopo, 'burraco-dopo');
+    // fra le carte di un gruppo altrui non deve spuntare altro testo
+    assert.equal(await dopo.locator('.gruppo .fila').first().evaluate((f) => [...f.childNodes].every((n) => n.nodeType === 1)), true);
     await dopo.getByRole('button', { name: 'Menu', exact: true }).tap();
     await foto(dopo, 'menu');
   },

@@ -151,7 +151,7 @@ export function creaTavolo({ codice, gioca, avviso }) {
   function gruppo(g) {
     const n = g.carte.length;
     const mio = g.squadra === null || g.squadra === miaSquadra();
-    const libere = scelte.size && mio && ![...scelte].every((c) => g.carte.includes(c));
+    const libere = scelte.size > 0 && mio && ![...scelte].every((c) => g.carte.includes(c));
     const burraco = scheda.combinazioni.pinelle && g.tipo && n >= 7;
     const nota = burraco ? (g.matte ? 'Burraco sporco' : 'Burraco pulito') : !g.tipo ? 'Da sistemare' : null;
     return h('.gruppo', {
