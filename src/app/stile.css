@@ -1,0 +1,210 @@
+/* Il panno cambia col gioco: aprendo il telefono si sa gia' a cosa si gioca. */
+:root {
+  --panno: #1d4a3d;
+  --fondo: #16392f;
+  --avorio: #fbf6e9;
+  --inchiostro: #221d1a;
+  --oro: #f4c34f;
+  --velo: rgb(255 255 255 / .12);
+  --sopra: env(safe-area-inset-top, 0px);
+  --sotto: env(safe-area-inset-bottom, 0px);
+  --titoli: ui-serif, "New York", Georgia, serif;
+}
+[data-gioco=burraco] { --panno: #1f4468; --fondo: #173450; }
+[data-gioco=scala40] { --panno: #6d2434; --fondo: #541a27; }
+[data-gioco=machiavelli] { --panno: #4a3a6b; --fondo: #392c54; }
+[data-gioco=scopa] { --panno: #1d4a3d; --fondo: #16392f; }
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { background: var(--fondo); }
+body {
+  font: 16px/1.4 system-ui, -apple-system, sans-serif;
+  color: var(--avorio);
+  background: var(--panno);
+  min-height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+h1, h2 { font-family: var(--titoli); font-weight: 600; text-wrap: balance; }
+h1 { font-size: 2.1rem; line-height: 1.1; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: .8125rem; font-weight: 600; }
+
+button:not(.carta) {
+  font: 600 1rem/1.1 inherit;
+  font-family: inherit;
+  color: inherit;
+  background: var(--velo);
+  border: 0;
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  touch-action: manipulation;
+}
+button.pieno:not(.carta) { background: var(--avorio); color: var(--inchiostro); }
+button.piccolo:not(.carta) { min-height: 36px; padding: 0 12px; font-size: .875rem; border-radius: 9px; }
+button:disabled { opacity: .55; }
+button:active:not(:disabled, .carta) { filter: brightness(.88); }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+/* --- prima del gioco --- */
+.ingresso, .sala {
+  display: flex; flex-direction: column; gap: 12px;
+  width: 100%; max-width: 460px; min-height: 100dvh; margin: auto;
+  padding: calc(var(--sopra) + 24px) 20px calc(var(--sotto) + 20px);
+}
+.ingresso { justify-content: center; }
+.ingresso h1 { margin-bottom: 12px; }
+.attesa { text-align: center; }
+.entra { margin-top: 20px; }
+.riga { display: flex; gap: 10px; margin-top: 6px; }
+input {
+  font: 600 1.125rem/1 inherit; font-family: inherit; color: var(--inchiostro);
+  background: var(--avorio); border: 0; border-radius: 12px; height: 52px; padding: 0 16px; width: 100%; min-width: 0;
+}
+input.codice { text-transform: uppercase; letter-spacing: .3em; }
+label { font-size: .9375rem; }
+.ventaglio { display: flex; justify-content: center; height: 130px; margin-bottom: 20px; pointer-events: none; }
+.ventaglio .carta { --larga: 76px; margin: 0 -14px; transform-origin: 50% 160%; }
+.ventaglio .carta:nth-child(1) { rotate: -18deg; }
+.ventaglio .carta:nth-child(2) { rotate: -6deg; }
+.ventaglio .carta:nth-child(3) { rotate: 6deg; }
+.ventaglio .carta:nth-child(4) { rotate: 18deg; }
+
+.invito { display: flex; gap: 18px; align-items: center; }
+.invito .qr { width: 132px; height: 132px; border-radius: 12px; image-rendering: pixelated; }
+.invito > div { display: grid; gap: 2px; justify-items: start; }
+.invito strong { font: 600 2.2rem/1.1 var(--titoli); letter-spacing: .08em; }
+.invito button { margin-top: 8px; }
+.sala h2 { margin-top: 10px; }
+.posti { list-style: none; padding: 0; display: grid; gap: 6px; }
+.posti li { display: flex; gap: 8px; align-items: center; min-height: 48px; padding: 6px 8px 6px 14px; background: var(--velo); border-radius: 12px; }
+.posti .nome { flex: 1; font-weight: 600; }
+.posti small { font-weight: 400; margin-left: 8px; opacity: .8; }
+.posti .assente .nome { opacity: .65; }
+.posti .squadra-0 { box-shadow: inset 5px 0 var(--oro); }
+.posti .squadra-1 { box-shadow: inset 5px 0 var(--avorio); }
+.giochi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gioco:not(.carta) { background: var(--panno); display: grid; gap: 4px; align-content: center; justify-items: start; min-height: 68px; text-align: left; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+.gioco b { font: 600 1.15rem/1 var(--titoli); }
+.gioco span { font-size: .8125rem; font-weight: 400; }
+.gioco[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--oro); }
+.fondo { display: flex; gap: 10px; margin-top: auto; padding-top: 16px; }
+.fondo .pieno { flex: 1; }
+
+/* --- carte --- */
+.carta {
+  --larga: 40px;
+  position: relative; flex: none; display: block; padding: 0; border: 0;
+  width: var(--larga); height: calc(var(--larga) * 1.45);
+  border-radius: calc(var(--larga) * .11);
+  background: var(--avorio); color: #1d1a22;
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .45), 0 1px 3px rgb(0 0 0 / .3);
+  font-family: var(--titoli); text-align: left; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+/* Quattro colori e non due: in un ventaglio stretto cuori e quadri, o fiori e
+   picche, a colpo d'occhio sono la stessa macchia. */
+.seme-C { color: #c4122f; }
+.seme-Q { color: #c65a00; }
+.seme-F { color: #17673a; }
+.seme-J { color: #6b2fa0; }
+.angolo { position: absolute; top: 4%; left: 4%; width: calc(var(--larga) * .36); display: grid; justify-items: center; }
+.angolo b { font-size: calc(var(--larga) * .38); line-height: 1; font-weight: 700; letter-spacing: -.06em; }
+.semino { width: calc(var(--larga) * .27); height: calc(var(--larga) * .27); fill: currentColor; }
+.semone { position: absolute; right: 9%; bottom: 7%; width: 52%; height: 38%; fill: currentColor; }
+.figura i { position: absolute; right: 12%; bottom: 36%; font: 600 calc(var(--larga) * .42)/1 var(--titoli); }
+.figura i.lunga { right: 6%; bottom: 36%; font-size: calc(var(--larga) * .17); }
+.figura .semone { height: 26%; width: 36%; }
+.dorso {
+  background: repeating-linear-gradient(45deg, #a3293b 0 3px, #8c1f30 3px 6px);
+  box-shadow: inset 0 0 0 calc(var(--larga) * .07) var(--avorio), 0 0 0 .5px rgb(0 0 0 / .45), 0 1px 3px rgb(0 0 0 / .3);
+}
+.posto { background: none; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .3); }
+.scelta { box-shadow: 0 0 0 3px var(--oro), 0 4px 10px rgb(0 0 0 / .35); }
+
+/* --- tavolo --- */
+.tavolo { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.avversari { display: flex; gap: 6px; align-items: stretch; padding: calc(var(--sopra) + 8px) 10px 8px; background: var(--fondo); }
+.giocatore { flex: 1; min-width: 0; padding: 5px 8px; border-radius: 9px; font-size: .75rem; line-height: 1.25; background: var(--velo); }
+.giocatore b, .giocatore span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.giocatore b { font-size: .875rem; }
+.cartina { display: inline-block; width: 8px; height: 11px; border-radius: 1.5px; background: currentColor; vertical-align: -1px; }
+.giocatore.compagno { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
+.giocatore.turno { background: var(--oro); color: var(--inchiostro); }
+.giocatore.assente { opacity: .6; }
+.menu:not(.carta) { min-height: 44px; }
+
+.centro { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+.centro.sopra, .gruppo.sopra, .pila.sopra { outline: 2px dashed var(--oro); outline-offset: -3px; border-radius: 10px; }
+.vuoto { margin: auto; opacity: .8; text-align: center; }
+.gruppi { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-start; }
+.gruppo small { display: block; margin-top: 4px; font-size: .75rem; }
+.gruppo.burraco small { color: var(--oro); font-weight: 600; }
+.gruppo.incerto small { opacity: .85; }
+.gruppo.incerto .fila { opacity: .88; }
+.fila { display: flex; }
+.fila .carta + .carta { margin-left: calc(var(--larga) * -.52); }
+.qui:not(.carta) { min-height: 58px; padding: 0 10px; margin-left: 6px; font-size: .875rem; background: none; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--oro); color: var(--oro); }
+.qui.nuovo { margin-left: 0; }
+.campo { display: grid; gap: 6px; align-content: start; }
+.campo.mio { flex: 1; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .2); }
+.campo:not(.mio) { min-height: 62px; }
+.terra { margin: auto; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.terra .carta { --larga: 62px; }
+.stesa { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.banco { display: flex; gap: 16px; align-items: flex-start; padding: 8px 12px; background: var(--fondo); }
+.pila:not(.carta) { background: none; padding: 0; min-height: 0; border-radius: 6px; font: 400 .75rem/1.3 system-ui, sans-serif; text-align: left; display: block; }
+.pila small { display: block; margin-top: 4px; font-size: .75rem; white-space: nowrap; }
+.pila em { display: block; font-style: normal; font-weight: 600; color: var(--oro); }
+.pila .carta { --larga: 42px; }
+.pila.scarti:not(.carta) { flex: 1; min-width: 0; }
+.mazzetti { display: flex; }
+.mazzetti .carta + .carta { margin-left: -28px; }
+
+.barra { display: flex; gap: 8px; align-items: center; min-height: 56px; padding: 6px 12px; background: var(--fondo); }
+.barra p { flex: 1; min-width: 0; font-size: .9375rem; line-height: 1.15; }
+.barra .tocca { color: var(--oro); font-weight: 700; }
+.barra button:not(.carta) { min-height: 44px; padding: 0 12px; font-size: .9375rem; white-space: nowrap; }
+
+.mano {
+  --larga: 62px; --scarto: 50px;
+  position: relative; flex: none; background: var(--fondo);
+  height: calc(90px + 18px + (var(--file, 1) - 1) * var(--scarto) + 10px + var(--sotto));
+}
+.mano .carta {
+  --larga: inherit; position: absolute; width: 62px; height: 90px;
+  top: calc(18px + var(--fila) * var(--scarto));
+  touch-action: none;
+}
+.mano .carta { --larga: 62px; }
+.mano .scelta { top: calc(4px + var(--fila) * var(--scarto)); }
+.mano .nuova:not(.scelta) { box-shadow: 0 0 0 2px var(--oro); }
+.mano .via { opacity: .25; }
+.ombra { position: fixed; top: 0; left: 0; z-index: 10; display: flex; pointer-events: none; }
+.ombra .carta { --larga: 62px; margin: -100px 0 0 -31px; box-shadow: 0 10px 24px rgb(0 0 0 / .45); }
+.ombra .carta + .carta { margin-left: -40px; }
+
+/* --- avvisi e finestre --- */
+#avviso {
+  position: fixed; z-index: 20; inset: auto auto 90px 50%; display: block; border: 0; margin: 0; max-width: calc(100% - 32px);
+  padding: 10px 16px; border-radius: 12px; background: var(--inchiostro); color: var(--avorio);
+  font-size: .9375rem; text-align: center; width: max-content;
+  translate: -50% 8px; opacity: 0; pointer-events: none; transition: opacity .18s, translate .18s;
+}
+#avviso.acceso { opacity: 1; translate: -50% 0; }
+.scollegato::after {
+  content: "Ricollego il telefono..."; position: fixed; z-index: 30; inset: auto 0 0;
+  padding: 10px 16px calc(var(--sotto) + 10px); background: var(--oro); color: var(--inchiostro); font-weight: 600; text-align: center;
+}
+dialog {
+  width: 100%; max-width: 520px; max-height: 85dvh; margin: auto auto 0; padding: 18px 16px calc(var(--sotto) + 18px);
+  border: 0; border-radius: 20px 20px 0 0; background: var(--fondo); color: var(--avorio); overflow-y: auto;
+}
+dialog[open] { display: grid; gap: 14px; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+.testa { display: flex; justify-content: space-between; align-items: center; }
+.azioni { display: grid; gap: 8px; }
+.registro { list-style: none; padding: 0; display: grid; gap: 4px; font-size: .9375rem; }
